@@ -1,0 +1,630 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOJI BISWAS // CLASSIFIED DOSSIER</title>
+
+  <!-- Premium Cyber & Monospace Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700;800&family=Orbitron:wght@700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #030608;
+      --panel-bg: rgba(8, 14, 20, 0.86);
+      --neon-green: #00ff9d;
+      --neon-cyan: #00e5ff;
+      --neon-pink: #ff2a85;
+      --text-main: #eef6ff;
+      --text-dim: #7f92a8;
+      --border-glow: rgba(0, 255, 157, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Live Matrix Rain Canvas */
+    #matrix-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+      opacity: 0.28;
+    }
+
+    /* CRT Scanlines + Vignette Overlay */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at center, transparent 45%, rgba(0, 0, 0, 0.78) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 255, 157, 0.03) 0px,
+          rgba(0, 255, 157, 0.03) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    /* Main Terminal Container */
+    .dossier-card {
+      width: 100%;
+      max-width: 900px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      box-shadow:
+        0 0 50px rgba(0, 255, 157, 0.14),
+        0 0 100px rgba(0, 229, 255, 0.08),
+        inset 0 0 25px rgba(0, 255, 157, 0.05);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow: hidden;
+      position: relative;
+      animation: fadeInScale 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Top Header Bar */
+    .terminal-header {
+      background: linear-gradient(90deg, rgba(0, 255, 157, 0.09), rgba(0, 229, 255, 0.06));
+      border-bottom: 1px solid var(--border-glow);
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    .window-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ctrl {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .ctrl.close { background: #ff5f56; box-shadow: 0 0 8px #ff5f56; }
+    .ctrl.min { background: #ffbd2e; box-shadow: 0 0 8px #ffbd2e; }
+    .ctrl.max { background: #27c93f; box-shadow: 0 0 8px #27c93f; }
+
+    .sys-path {
+      color: var(--text-dim);
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--neon-green);
+      font-weight: 600;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--neon-green);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--neon-green);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    /* Main Body Layout */
+    .dossier-body {
+      padding: 36px 34px 30px;
+      display: grid;
+      grid-template-columns: 235px 1fr;
+      gap: 34px;
+      align-items: start;
+    }
+
+    /* Profile Photo Frame with Cyber HUD Corners */
+    .avatar-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .photo-frame {
+      width: 225px;
+      height: 255px;
+      position: relative;
+      padding: 6px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(0, 255, 157, 0.25), rgba(0, 229, 255, 0.15));
+      border: 1.5px solid var(--neon-green);
+      box-shadow: 0 0 30px rgba(0, 255, 157, 0.25);
+      overflow: hidden;
+    }
+
+    /* Animated Scanner Line over Photo */
+    .photo-frame::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+      box-shadow: 0 0 12px var(--neon-cyan);
+      animation: scanPhoto 3.2s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes scanPhoto {
+      0% { top: 0%; opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 9px;
+      display: block;
+      filter: contrast(1.06) saturate(1.08);
+    }
+
+    .id-clearance {
+      width: 100%;
+      text-align: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      color: var(--neon-cyan);
+      background: rgba(0, 229, 255, 0.08);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+
+    /* Info Column */
+    .cmd-line {
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      color: var(--neon-green);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 15px;
+      background: var(--neon-green);
+      animation: blink 0.9s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .hero-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 2.2px;
+      line-height: 1.2;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(0, 229, 255, 0.45);
+      margin-bottom: 14px;
+    }
+
+    .hero-name .surname {
+      background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Role Badges */
+    .roles-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .role-chip {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.7px;
+      color: var(--neon-green);
+      background: rgba(0, 255, 157, 0.08);
+      border: 1px solid rgba(0, 255, 157, 0.35);
+      padding: 5px 11px;
+      border-radius: 6px;
+    }
+
+    /* Quote / Bio Terminal Box */
+    .classified-quote {
+      background: linear-gradient(145deg, rgba(0, 229, 255, 0.06), rgba(0, 255, 157, 0.04));
+      border-left: 3.5px solid var(--neon-cyan);
+      border-top: 1px solid rgba(0, 229, 255, 0.2);
+      border-right: 1px solid rgba(0, 229, 255, 0.2);
+      border-bottom: 1px solid rgba(0, 229, 255, 0.2);
+      border-radius: 0 10px 10px 0;
+      padding: 16px 18px;
+      margin-bottom: 22px;
+      position: relative;
+    }
+
+    .quote-header {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: var(--neon-cyan);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .quote-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14.2px;
+      font-weight: 600;
+      line-height: 1.75;
+      color: #f4f9ff;
+      letter-spacing: 0.3px;
+    }
+
+    /* Skills / Interests Section */
+    .section-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 1.4px;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+
+    .skills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 26px;
+    }
+
+    .skill-tag {
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      color: var(--neon-cyan);
+      transition: all 0.22s ease;
+      cursor: default;
+    }
+
+    .skill-tag:hover {
+      background: rgba(0, 255, 157, 0.14);
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(0, 255, 157, 0.2);
+    }
+
+    /* Action Buttons */
+    .action-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 11px 18px;
+      border-radius: 8px;
+      transition: all 0.22s ease;
+    }
+
+    .btn-github {
+      background: var(--neon-green);
+      color: #030608;
+      box-shadow: 0 0 18px rgba(0, 255, 157, 0.3);
+    }
+
+    .btn-github:hover {
+      background: #33ffb2;
+      transform: translateY(-2px);
+      box-shadow: 0 0 26px rgba(0, 255, 157, 0.55);
+    }
+
+    .btn-insta {
+      background: rgba(0, 229, 255, 0.1);
+      color: var(--neon-cyan);
+      border: 1px solid var(--neon-cyan);
+    }
+
+    .btn-insta:hover {
+      background: rgba(0, 229, 255, 0.22);
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.35);
+    }
+
+    .btn-mail {
+      background: rgba(255, 42, 133, 0.1);
+      color: #ff6ba9;
+      border: 1px solid rgba(255, 42, 133, 0.5);
+    }
+
+    .btn-mail:hover {
+      background: rgba(255, 42, 133, 0.22);
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(255, 42, 133, 0.35);
+    }
+
+    /* Massive Bottom Instagram Handle Banner */
+    .mega-footer {
+      border-top: 1px solid var(--border-glow);
+      background: linear-gradient(90deg, rgba(0, 255, 157, 0.08), rgba(0, 229, 255, 0.10), rgba(255, 42, 133, 0.08));
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .footer-sub {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .mega-insta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 2.5px;
+      color: #ffffff;
+      padding: 12px 34px;
+      border-radius: 12px;
+      background: rgba(3, 6, 8, 0.85);
+      border: 2px solid var(--neon-green);
+      box-shadow:
+        0 0 25px rgba(0, 255, 157, 0.3),
+        inset 0 0 15px rgba(0, 229, 255, 0.15);
+      transition: all 0.25s ease;
+    }
+
+    .mega-insta-tag .handle-accent {
+      background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .mega-insta-tag:hover {
+      transform: scale(1.04);
+      border-color: var(--neon-cyan);
+      box-shadow:
+        0 0 35px rgba(0, 229, 255, 0.5),
+        inset 0 0 20px rgba(0, 255, 157, 0.25);
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 740px) {
+      .dossier-body {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 28px 20px;
+      }
+      .cmd-line, .roles-grid, .skills-wrap, .action-links {
+        justify-content: center;
+      }
+      .classified-quote {
+        border-left: none;
+        border-top: 3.5px solid var(--neon-cyan);
+        border-radius: 10px;
+      }
+      .hero-name {
+        font-size: 27px;
+      }
+      .mega-insta-tag {
+        font-size: 20px;
+        padding: 10px 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Live Hacker Matrix Rain Background -->
+  <canvas id="matrix-bg"></canvas>
+  <div class="crt-overlay"></div>
+
+  <main class="dossier-card">
+    <!-- Terminal Top Bar -->
+    <header class="terminal-header">
+      <div class="window-controls">
+        <span class="ctrl close"></span>
+        <span class="ctrl min"></span>
+        <span class="ctrl max"></span>
+      </div>
+      <div class="sys-path">root@bwstoji:~/classified_profile</div>
+      <div class="live-badge">
+        <span class="pulse-dot"></span>
+        <span>ENCRYPTED // ONLINE</span>
+      </div>
+    </header>
+
+    <!-- Profile Main Section -->
+    <section class="dossier-body">
+      <!-- Left Column: Photo + Clearance Tag -->
+      <div class="avatar-column">
+        <div class="photo-frame">
+          <img
+            src="photo.jpg"
+            alt="TOJI BISWAS"
+            onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22450%22 viewBox=%220 0 400 450%22><rect width=%22400%22 height=%22450%22 fill=%22%23071218%22/><text x=%2250%25%22 y=%2248%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%2300ff9d%22 font-family=%22monospace%22 font-size=%2222%22>TOJI BISWAS</text><text x=%2250%25%22 y=%2256%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%2300e5ff%22 font-family=%22monospace%22 font-size=%2214%22>[UPLOAD photo.jpg]</text></svg>';"
+          />
+        </div>
+        <div class="id-clearance">🔐 CLEARANCE: LEVEL-09</div>
+      </div>
+
+      <!-- Right Column: Identity, Roles, Quote, Skills, Links -->
+      <div>
+        <div class="cmd-line">
+          <span>$ ./execute --target="TOJI_BISWAS"</span>
+          <span class="cursor"></span>
+        </div>
+
+        <h1 class="hero-name">TOJI <span class="surname">BISWAS</span> 🦅</h1>
+
+        <div class="roles-grid">
+          <span class="role-chip">⌚ WATCH COLLECTOR</span>
+          <span class="role-chip">📡 RAW AGENCY'S SIGNAL DEFENCE</span>
+          <span class="role-chip">📂 CASE STUDIES</span>
+          <span class="role-chip">🌐 LANGUAGE LEARNER</span>
+        </div>
+
+        <div class="classified-quote">
+          <div class="quote-header">// DECRYPTED_MINDSET.TXT ⚡</div>
+          <p class="quote-text">
+            “MUJHE PARWA NAHI KI OPPONENT MEIN KON, PAR EK HI ADVISE DUNGA — USSE KABHI MAT ULJHO, JISKA ONE SIDED KABHI BHI SUCCESSFUL RELATION NAH BANA HO...” 🖤🔥
+          </p>
+        </div>
+
+        <div class="section-label">// CORE_CAPABILITIES &amp; INTEL</div>
+        <div class="skills-wrap">
+          <span class="skill-tag">💻 #CODING</span>
+          <span class="skill-tag">✍️ #WRITER</span>
+          <span class="skill-tag">🧬 #FINGERPRINT_ANALYTICS</span>
+          <span class="skill-tag">⚙️ #TECH</span>
+          <span class="skill-tag">⌚ #HOROLOGY</span>
+          <span class="skill-tag">🕵️ #OSINT</span>
+        </div>
+
+        <div class="action-links">
+          <a href="https://github.com/bwstoji" target="_blank" rel="noreferrer" class="btn btn-github">
+            🐙 GITHUB
+          </a>
+          <a href="https://instagram.com/bws._.toji" target="_blank" rel="noreferrer" class="btn btn-insta">
+            📸 INSTAGRAM
+          </a>
+          <a href="mailto:bwstoji@gmail.com" class="btn btn-mail">
+            ✉️ EMAIL ME
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Highlighted Large Instagram Tag -->
+    <footer class="mega-footer">
+      <div class="footer-sub">DIRECT SECURE COMMS // FOLLOW ON INSTAGRAM</div>
+      <a href="https://instagram.com/bws._.toji" target="_blank" rel="noreferrer" class="mega-insta-tag">
+        <span>📸</span>
+        <span class="handle-accent">@bws._.toji</span>
+      </a>
+    </footer>
+  </main>
+
+  <!-- Matrix Digital Rain Script -->
+  <script>
+    (function () {
+      try {
+        const canvas = document.getElementById("matrix-bg");
+        const ctx = canvas.getContext("2d");
+
+        function resizeCanvas() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener("resize", resizeCanvas);
+
+        const chars = "01アイウエオカキクケコサシスセソタチツテトTOJIBISWAS@#$%&*";
+        const fontSize = 15;
+        let columns = Math.floor(canvas.width / fontSize);
+        let drops = Array(columns).fill(1);
+
+        window.addEventListener("resize", () => {
+          columns = Math.floor(canvas.width / fontSize);
+          drops = Array(columns).fill(1);
+        });
+
+        function drawMatrix() {
+          ctx.fillStyle = "rgba(3, 6, 8, 0.08)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.font = fontSize + "px 'Share Tech Mono', monospace";
+
+          for (let i = 0; i < drops.length; i++) {
+            const text = chars.charAt(Math.floor(Math.random() * chars.length));
+            ctx.fillStyle = i % 7 === 0 ? "#00e5ff" : "#00ff9d";
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+              drops[i] = 0;
+            }
+            drops[i]++;
+          }
+        }
+
+        setInterval(drawMatrix, 45);
+      } catch (err) {
+        console.error("Matrix background init error:", err);
+      }
+    })();
+  </script>
+</body>
+</html>
+```
